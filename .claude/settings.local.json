@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build:*)",
+      "Bash(dotnet test:*)",
+      "Bash(docker-compose ps:*)",
+      "Bash(taskkill:*)",
+      "Bash(wmic process where \"name=''todoRefresher.exe''\" get processid,name)",
+      "Bash(tasklist /FI \"IMAGENAME eq todoRefresher.exe\")",
+      "Bash(dotnet run)"
+    ]
+  }
+}

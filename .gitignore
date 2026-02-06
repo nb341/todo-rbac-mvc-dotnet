@@ -1,0 +1,94 @@
+# ===========================================
+# .NET / ASP.NET Core
+# ===========================================
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# NuGet
+*.nupkg
+**/packages/*
+*.nuget.props
+*.nuget.targets
+
+# Visual Studio
+.vs/
+*.vspscc
+*.vssscc
+.builds
+*.pidb
+*.svclog
+*.scc
+
+# Rider
+.idea/
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# ===========================================
+# SECURITY - NEVER COMMIT THESE FILES
+# ===========================================
+
+# Environment files with secrets
+.env
+.env.local
+.env.*.local
+*.env
+
+# Local appsettings with secrets
+appsettings.Local.json
+appsettings.Secrets.json
+
+# User secrets (these are stored outside project anyway)
+secrets.json
+
+# Certificate files
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+
+# ===========================================
+# Build outputs
+# ===========================================
+publish/
+out/
+
+# ===========================================
+# Test Results
+# ===========================================
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# ===========================================
+# Misc
+# ===========================================
+fullstack.pdf
+*fullstack*.pdf
+AGENTS.md
+**/AGENTS.md
+.codex/
+agents/
+*.log
+*.tmp
+*.temp
+tmpclaude-*
+tmpclaude-*-cwd
+nul
+Thumbs.db
+.DS_Store

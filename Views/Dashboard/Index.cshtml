@@ -1,0 +1,254 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var stats = ViewData["Stats"] as TaskStatsDto;
+}
+
+<div x-data="dashboardApp()" x-init="init()">
+    <!-- Page header -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Welcome back, @ViewData["Username"]! Here's your task overview.</p>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Tasks -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Tasks</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="stats.totalTasks">@stats?.TotalTasks</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- In Progress -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-lg bg-yellow-100 dark:bg-yellow-900/30">
+                    <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">In Progress</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="stats.inProgressCount">@stats?.InProgressCount</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-lg bg-green-100 dark:bg-green-900/30">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="stats.doneCount">@stats?.DoneCount</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overdue -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div class="p-3 rounded-lg bg-red-100 dark:bg-red-900/30">
+                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Overdue</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="stats.overdueCount">@stats?.OverdueCount</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Status distribution chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Task Status Distribution</h3>
+            <div class="h-64">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Category distribution chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Tasks by Category</h3>
+            <div class="h-64">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Completion progress -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Overall Completion</h3>
+            <span class="text-2xl font-bold text-primary-600" x-text="stats.completionPercentage + '%'">@stats?.CompletionPercentage%</span>
+        </div>
+        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4">
+            <div class="bg-primary-600 h-4 rounded-full transition-all duration-500"
+                 :style="'width: ' + stats.completionPercentage + '%'"></div>
+        </div>
+        <div class="flex justify-between mt-2 text-sm text-gray-500 dark:text-gray-400">
+            <span x-text="stats.doneCount + ' completed'">@stats?.DoneCount completed</span>
+            <span x-text="(stats.totalTasks - stats.doneCount) + ' remaining'">@(stats?.TotalTasks - stats?.DoneCount) remaining</span>
+        </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="flex flex-col sm:flex-row gap-4">
+        <a asp-action="Board"
+           class="flex-1 flex items-center justify-center px-6 py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-xl transition-colors shadow-sm">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>
+            </svg>
+            <span class="font-medium">Go to Task Board</span>
+        </a>
+        @if (ViewData["Role"]?.ToString() == "Admin" || ViewData["Role"]?.ToString() == "Owner")
+        {
+            <a asp-controller="AuditLog" asp-action="Index"
+               class="flex-1 flex items-center justify-center px-6 py-4 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-xl transition-colors shadow-sm">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="font-medium">View Audit Logs</span>
+            </a>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function dashboardApp() {
+        return {
+            stats: {
+                totalTasks: @(stats?.TotalTasks ?? 0),
+                todoCount: @(stats?.TodoCount ?? 0),
+                inProgressCount: @(stats?.InProgressCount ?? 0),
+                reviewCount: @(stats?.ReviewCount ?? 0),
+                doneCount: @(stats?.DoneCount ?? 0),
+                overdueCount: @(stats?.OverdueCount ?? 0),
+                completionPercentage: @(stats?.CompletionPercentage ?? 0)
+            },
+            statusChart: null,
+            categoryChart: null,
+
+            async init() {
+                await this.loadStats();
+                this.initCharts();
+            },
+
+            async loadStats() {
+                try {
+                    const response = await fetch('/api/tasks/stats');
+                    if (response.ok) {
+                        this.stats = await response.json();
+                        this.updateCharts();
+                    }
+                } catch (error) {
+                    console.error('Failed to load stats:', error);
+                }
+            },
+
+            initCharts() {
+                const isDark = document.documentElement.classList.contains('dark');
+                const textColor = isDark ? '#e5e7eb' : '#374151';
+
+                // Status distribution chart
+                const statusCtx = document.getElementById('statusChart').getContext('2d');
+                this.statusChart = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['To Do', 'In Progress', 'Review', 'Done'],
+                        datasets: [{
+                            data: [
+                                this.stats.todoCount,
+                                this.stats.inProgressCount,
+                                this.stats.reviewCount,
+                                this.stats.doneCount
+                            ],
+                            backgroundColor: ['#94a3b8', '#fbbf24', '#8b5cf6', '#22c55e'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: textColor }
+                            }
+                        }
+                    }
+                });
+
+                // Category distribution chart
+                const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+                this.categoryChart = new Chart(categoryCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Work', 'Personal', 'Shopping', 'Health', 'Finance', 'Education', 'Other'],
+                        datasets: [{
+                            label: 'Tasks',
+                            data: [0, 0, 0, 0, 0, 0, 0], // Will be updated
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: textColor },
+                                grid: { color: isDark ? '#374151' : '#e5e7eb' }
+                            },
+                            x: {
+                                ticks: { color: textColor },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            },
+
+            updateCharts() {
+                if (this.statusChart) {
+                    this.statusChart.data.datasets[0].data = [
+                        this.stats.todoCount,
+                        this.stats.inProgressCount,
+                        this.stats.reviewCount,
+                        this.stats.doneCount
+                    ];
+                    this.statusChart.update();
+                }
+
+                if (this.categoryChart && this.stats.byCategory) {
+                    const categories = ['Work', 'Personal', 'Shopping', 'Health', 'Finance', 'Education', 'Other'];
+                    const data = categories.map(cat => this.stats.byCategory[cat] || 0);
+                    this.categoryChart.data.datasets[0].data = data;
+                    this.categoryChart.update();
+                }
+            }
+        };
+    }
+</script>
+}
